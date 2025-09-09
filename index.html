@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="appTitle">مدير المصروفات الشخصية</title>
+    <link rel="stylesheet" href="styles/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <h1><i class="fas fa-money-bill-wave"></i> <span data-translate="appTitle">مدير المصروفات الشخصية</span></h1>
+                <div class="language-switcher">
+                    <button id="lang-ar" class="lang-btn active"><img src="assets/flags/oman.png" alt="Arabic"> العربية</button>
+                    <button id="lang-en" class="lang-btn"><img src="assets/flags/uk.png" alt="English"> English</button>
+                </div>
+            </div>
+            <div class="summary">
+                <div class="summary-item">
+                    <span data-translate="totalExpenses">إجمالي المصروفات</span>
+                    <span id="total-expenses">0.000 <span data-translate="currencyCode">OMR</span></span>
+                </div>
+                <div class="summary-item">
+                    <span data-translate="monthlyBudget">الميزانية الشهرية</span>
+                    <span id="monthly-budget">500.000 <span data-translate="currencyCode">OMR</span></span>
+                    <button id="edit-budget-btn" class="icon-btn" title="Edit Budget">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                </div>
+                <div class="summary-item">
+                    <span data-translate="remainingBudget">المتبقي</span>
+                    <span id="remaining-budget">500.000 <span data-translate="currencyCode">OMR</span></span>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <section class="add-expense">
+                <h2 data-translate="addNewExpense">إضافة مصروف جديد</h2>
+                <form id="expense-form">
+                    <div class="form-group">
+                        <label for="description" data-translate="expenseDescription">وصف المصروف:</label>
+                        <input type="text" id="description" required data-placeholder="descriptionPlaceholder">
+                    </div>
+                    <div class="form-group">
+                        <label for="amount" data-translate="amount">المبلغ (ريال عماني):</label>
+                        <input type="number" id="amount" min="0.001" step="0.001" required placeholder="0.000">
+                    </div>
+                    <div class="form-group">
+                        <label for="category" data-translate="category">الفئة:</label>
+                        <select id="category" required>
+                            <option value="" data-translate="selectCategory">اختر الفئة</option>
+                            <option value="food" data-translate="food">طعام</option>
+                            <option value="transport" data-translate="transport">مواصلات</option>
+                            <option value="shopping" data-translate="shopping">تسوق</option>
+                            <option value="entertainment" data-translate="entertainment">ترفيه</option>
+                            <option value="bills" data-translate="bills">فواتير</option>
+                            <option value="health" data-translate="health">صحة</option>
+                            <option value="education" data-translate="education">تعليم</option>
+                            <option value="other" data-translate="other">أخرى</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="date" data-translate="date">التاريخ:</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    <button type="submit"><i class="fas fa-plus"></i> <span data-translate="addExpense">إضافة المصروف</span></button>
+                </form>
+            </section>
+
+            <section class="expenses-list">
+                <h2 data-translate="expensesList">قائمة المصروفات</h2>
+                <div class="filters">
+                    <div class="filter-group">
+                        <label data-translate="filter">تصفية:</label>
+                        <select id="filter-category">
+                            <option value="" data-translate="allCategories">جميع الفئات</option>
+                            <option value="food" data-translate="food">طعام</option>
+                            <option value="transport" data-translate="transport">مواصلات</option>
+                            <option value="shopping" data-translate="shopping">تسوق</option>
+                            <option value="entertainment" data-translate="entertainment">ترفيه</option>
+                            <option value="bills" data-translate="bills">فواتير</option>
+                            <option value="health" data-translate="health">صحة</option>
+                            <option value="education" data-translate="education">تعليم</option>
+                            <option value="other" data-translate="other">أخرى</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>&nbsp;</label>
+                        <select id="filter-month">
+                            <option value="" data-translate="allMonths">جميع الأشهر</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="expenses-container">
+                    <p class="no-expenses" data-translate="noExpenses">لا توجد مصروفات مسجلة بعد. أضف مصروفك الأول!</p>
+                </div>
+            </section>
+        </main>
+
+        <section class="charts">
+            <h2 data-translate="expenseStatistics">إحصائيات المصروفات</h2>
+            <div class="chart-container">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </section>
+    </div>
+
+    <!-- نافذة تعديل الميزانية -->
+    <div id="budget-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-translate="editBudget">تعديل الميزانية</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label data-translate="monthlyBudget">الميزانية الشهرية (OMR):</label>
+                    <input type="number" id="new-budget" min="0.001" step="0.001" placeholder="500.000">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-budget" data-translate="cancel">إلغاء</button>
+                <button id="save-budget" data-translate="save">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="scripts/language.js"></script>
+    <script src="scripts/app.js"></script>
+</body>
+</html>
